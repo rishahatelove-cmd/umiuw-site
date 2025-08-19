@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Umiuw</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Umiuw</div>
+</header>
+
+<main class="hero">
+  <div class="decor-circle"></div>
+  <div class="decor-wave"></div>
+  <div class="decor-dots"></div>
+
+  <h1 class="welcome-text">Добро пожаловать 🌸</h1>
+
+  <div class="game-buttons">
+    <a href="zenless.html" class="btn btn-zenless">Zenless Zone Zero</a>
+    <a href="wuthering.html" class="btn btn-wuthering">Wuthering Waves</a>
+  </div>
+
+  <div class="funpay-section">
+    <a class="funpay-btn" href="https://funpay.com/users/6091642/" target="_blank">
+      ПОКУПКИ — ТОЛЬКО ЧЕРЕЗ FUNPAY
+    </a>
+    <img class="avatar" src="https://i.pinimg.com/736x/d8/b8/91/d8b891e0373ab30111315b633c442b62.jpg" alt="Аватарка">
+  </div>
+
+  <div class="sparkles"></div>
+</main>
+
+<div class="umiuw">Umiuw</div>
+<div class="bottom-warning">⚠️ ВСЕ ПОКУПКИ ПРОИЗВОДИТЬ ТОЛЬКО НА FUNPAY! НА ДРУГИХ ПЛОЩАДКАХ МЕНЯ НЕТ! ⚠️</div>
+
+<script>
+const sparklesContainer = document.querySelector('.sparkles');
+
+for (let i = 0; i < 30; i++) {
+  const sparkle = document.createElement('div');
+  sparkle.classList.add('sparkle');
+  sparkle.style.top = Math.random() * 100 + '%';
+  sparkle.style.left = Math.random() * 100 + '%';
+  sparkle.style.animationDelay = (Math.random() * 5) + 's';
+  sparkle.style.width = sparkle.style.height = (2 + Math.random() * 4) + 'px';
+  sparklesContainer.appendChild(sparkle);
+}
+</script>
+
+</body>
+</html>

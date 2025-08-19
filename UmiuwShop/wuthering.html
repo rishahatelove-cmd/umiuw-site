@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Wuthering Waves — Umiuw</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--text:#4b2e83;--accent1:#cfa0ff;--accent2:#ffcce0}
+body{margin:0;font-family:Quicksand,system-ui,-apple-system,Segoe UI,Roboto;background:linear-gradient(135deg,#d6e0ff,#fddde6);color:var(--text);min-height:100vh}
+.container{max-width:1000px;margin:18px auto;padding:12px}
+.header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.back-btn{padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff;text-decoration:none;font-weight:700}
+h1{margin:0;font-size:20px}
+.filters-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.region-row{display:flex;gap:10px;justify-content:center;margin-top:8px}
+
+/* Унификация кнопок */
+.filter-btn, .region-btn {
+  padding: 8px 14px;
+  border-radius: 18px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent1), var(--accent2));
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.filter-btn.active, .region-btn.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 8px 20px rgba(200,100,255,0.12);
+}
+
+.characters-panel{margin-top:14px;background:rgba(255,255,255,0.95);padding:12px;border-radius:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start}
+.character-filter{width:86px;display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:10px;background:#fff;cursor:pointer;border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+.character-filter.selected{border-color:rgba(200,100,255,0.6);box-shadow:0 12px 30px rgba(200,100,255,0.08);transform:translateY(-4px)}
+.character-filter img{width:70px;height:70px;border-radius:8px;object-fit:cover}
+.character-name{margin-top:6px;font-size:13px;text-align:center;word-break:break-word;max-width:70px}
+
+.accounts-list{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.account-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfbff);border:1px solid rgba(220,220,230,0.6)}
+.avatars-container{display:flex;gap:8px;flex-wrap:wrap}
+.account-desc{text-align:left;font-size:14px;color:#444}
+.empty-note{color:#666;padding:12px;text-align:center}
+
+/* блок с ценой */
+.account-price {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 15px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent1), var(--accent2));
+  color: #fff;
+  display: inline-block;
+  align-self: flex-start;
+}
+
+/* блок с примечанием о ценах */
+.price-note {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.95);
+  border: 1px solid var(--accent1);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  max-width: 260px;
+  text-align: center;
+}
+
+.avatars-wrap{display:flex;flex-direction:row;gap:10px;align-items:center;flex-wrap:wrap}
+.thumbnail{display:flex;flex-direction:column;align-items:center;width:auto}
+.thumbnail img{width:86px;height:76px;border-radius:8px;object-fit:cover}
+.thumbnail .tname{font-size:12px;margin-top:6px;text-align:center;max-width:86px;word-break:break-word}
+
+/* responsive */
+@media (max-width:720px){
+  .character-filter{width:70px}
+  .character-filter img{width:60px;height:60px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <a class="back-btn" href="index.html">← Назад</a>
+    <h1>Wuthering Waves</h1>
+    <div></div>
+  </div>
+
+  <div class="filters-row">
+    <button class="filter-btn" data-target="all">Все категории</button>
+    <button class="filter-btn" data-target="unrolled">Нероленные аккаунты</button>
+    <button class="filter-btn" data-target="character-spin">Аккаунт + крутки</button>
+    <button class="filter-btn" data-target="starter">Стартовые аккаунты</button>
+  </div>
+
+  <div class="region-row">
+    <button class="region-btn" data-region="all">Все категории</button>
+    <button class="region-btn" data-region="europe">Европа</button>
+    <button class="region-btn" data-region="asia">Азия</button>
+    <button class="region-btn" data-region="america">Америка</button>
+  </div>
+
+  <div style="margin-top:12px">
+    <div style="font-weight:700;margin-bottom:8px">Выберите персонажа</div>
+    <div class="characters-panel" id="charactersPanel"></div>
+  </div>
+
+  <div class="accounts-list" id="accountsContainer"></div>
+  <div id="emptyNote" class="empty-note" style="display:none">Аккаунтов пока нет</div>
+</div>
+
+<!-- Примечание о ценах -->
+<div class="price-note">Все цены уже с учетом комиссии от FunPay</div>
+
+<script>
+const KEY_WW = 'u_accounts_ww';
+const CHARS_WW = 'u_chars_ww';
+
+const charactersPanel = document.getElementById('charactersPanel');
+const accountsContainer = document.getElementById('accountsContainer');
+const emptyNote = document.getElementById('emptyNote');
+
+let accounts = JSON.parse(localStorage.getItem(KEY_WW) || '[]');
+let characters = JSON.parse(localStorage.getItem(CHARS_WW) || '[]');
+let selectedCategory = 'all';
+let selectedRegion = 'all';
+let selectedCharacters = new Set();
+
+function renderCharacters(){
+  characters = JSON.parse(localStorage.getItem(CHARS_WW) || '[]');
+  charactersPanel.innerHTML = '';
+  characters.forEach((ch, idx) => {
+    const card = document.createElement('div');
+    card.className = 'character-filter';
+    card.dataset.index = idx;
+    card.innerHTML = `<img src="${ch.img||''}" alt=""><div class="character-name">${escapeHtml(ch.name||'')}</div>`;
+    card.addEventListener('click', ()=> {
+      if(card.classList.contains('selected')) {
+        card.classList.remove('selected');
+        selectedCharacters.delete(ch.name);
+      } else {
+        card.classList.add('selected');
+        selectedCharacters.add(ch.name);
+      }
+      renderAccounts();
+    });
+    charactersPanel.appendChild(card);
+  });
+  if(characters.length === 0){
+    charactersPanel.innerHTML = '<div style="color:#666">Нет персонажей в галерее — добавьте в редакторе</div>';
+  }
+}
+
+function renderAccounts(){
+  accounts = JSON.parse(localStorage.getItem(KEY_WW) || '[]');
+  let filtered = accounts.slice();
+
+  if(selectedRegion !== 'all') filtered = filtered.filter(a => a.region === selectedRegion);
+  if(selectedCategory !== 'all') filtered = filtered.filter(a => a.category === selectedCategory);
+
+  const sel = Array.from(selectedCharacters);
+  if(sel.length > 0){
+    filtered = filtered.filter(acc => {
+      const names = acc.characters ? acc.characters.map(c=>c.name) : [];
+      return sel.every(s => names.includes(s));
+    });
+  }
+
+  accountsContainer.innerHTML = '';
+  if(filtered.length === 0){
+    emptyNote.style.display = 'block';
+    accountsContainer.style.display = 'none';
+    return;
+  } else {
+    emptyNote.style.display = 'none';
+    accountsContainer.style.display = 'block';
+  }
+
+  filtered.forEach(acc => {
+    const card = document.createElement('div');
+    card.className = 'account-card';
+
+    const avatarsWrap = document.createElement('div');
+    avatarsWrap.className = 'avatars-container';
+    acc.characters.forEach(ch => {
+      const t = document.createElement('div');
+      t.className = 'thumbnail';
+      t.innerHTML = `<img src="${ch.img||''}" alt=""><div class="tname">${escapeHtml(ch.name)}</div>`;
+      avatarsWrap.appendChild(t);
+    });
+
+    const desc = document.createElement('div');
+    desc.className = 'account-desc';
+    desc.textContent = acc.desc || '';
+
+    const price = document.createElement('div');
+    price.className = 'account-price';
+    price.textContent = acc.price ? acc.price + ' ₽' : 'Цена не указана';
+
+    card.appendChild(avatarsWrap);
+    card.appendChild(desc);
+    card.appendChild(price);
+
+    accountsContainer.appendChild(card);
+  });
+}
+
+/* category buttons */
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCategory = btn.dataset.target;
+    renderAccounts();
+  });
+});
+
+/* region buttons */
+document.querySelectorAll('.region-btn').forEach((btn, idx)=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.region-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRegion = idx===0 ? 'all' : btn.dataset.region;
+    renderAccounts();
+  });
+});
+
+function escapeHtml(s){
+  if(!s) return '';
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  selectedCategory = 'all';
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-btn[data-target="all"]').classList.add('active');
+
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.region-btn[data-region="all"]').classList.add('active');
+
+  renderCharacters();
+  renderAccounts();
+});
+
+window.addEventListener('storage', (e)=>{
+  if(e.key === CHARS_WW || e.key === KEY_WW){
+    renderCharacters();
+    renderAccounts();
+  }
+});
+</script>
+</body>
+</html>

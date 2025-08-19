@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Редактор аккаунтов — Umiuw</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--text:#4b2e83;--accent1:#cfa0ff;--accent2:#ffcce0;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Quicksand,system-ui,-apple-system,Segoe UI,Roboto; background:linear-gradient(135deg,#d6e0ff,#fddde6); color:var(--text); min-height:100vh;}
+.container{max-width:1100px;margin:18px auto;padding:12px}
+.header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.hleft{display:flex;align-items:center;gap:12px}
+.back-btn{padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--white);text-decoration:none;font-weight:700}
+h1{margin:0;font-size:20px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.small-btn{padding:8px 12px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--white);cursor:pointer}
+.small-btn.alt{background:#fff;color:var(--text);box-shadow:0 4px 18px rgba(0,0,0,0.06)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.col{flex:1;min-width:280px}
+
+/* panel / gallery */
+.panel{background:rgba(255,255,255,0.95);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(120,70,200,0.05)}
+.panel h3{margin:0 0 8px;font-size:16px}
+.all-characters-grid{display:flex;flex-wrap:wrap;gap:10px}
+.all-character-card{width:86px;display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfbff);cursor:grab;position:relative;border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+.all-character-card.dragging{opacity:.4}
+.all-character-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(200,100,255,0.12)}
+.all-character-card img{width:70px;height:70px;border-radius:8px;object-fit:cover;background:#f3f3f6}
+.all-character-name{margin-top:6px;font-size:13px;font-weight:600;text-align:center;word-break:break-word;max-width:70px}
+.card-actions{position:absolute;right:6px;top:6px;display:flex;gap:6px}
+
+/* form (characters for account) */
+.characters-grid{display:flex;flex-wrap:wrap;gap:10px;padding:10px;border-radius:10px;border:2px dashed rgba(200,100,255,0.12);min-height:92px;background:rgba(255,255,255,0.96)}
+.character-card{width:86px;display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:10px;background:#fff;position:relative;cursor:grab;border:2px solid transparent}
+.character-card img{width:70px;height:70px;border-radius:8px;object-fit:cover;background:#f6f6f8}
+.character-card input{margin-top:6px;width:72px;font-size:12px;padding:4px;border-radius:8px;border:1px solid #ddd;text-align:center}
+.character-remove{position:absolute;top:4px;right:6px;background:#ff6b6b;color:#fff;border:none;border-radius:8px;padding:2px 6px;cursor:pointer}
+
+/* accounts */
+.accounts-grid{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.account-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfbff);border:1px solid rgba(220,220,230,0.6);position:relative}
+.account-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.account-price{font-weight:700;background:rgba(207,160,255,0.14);padding:6px 10px;border-radius:10px;white-space:nowrap}
+.avatars-container{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.account-desc{font-size:14px;color:#555;white-space:pre-line}
+.account-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#666}
+.drop-hint{border:2px dashed rgba(100,100,120,0.12);padding:6px;border-radius:8px;color:#666;text-align:center}
+
+/* modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);align-items:center;justify-content:center;z-index:60}
+.modal.open{display:flex}
+.modal-card{width:360px;max-width:94%;background:#fff;padding:12px;border-radius:12px}
+.modal-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+/* manage gallery table */
+.manage-list{max-height:300px;overflow:auto;margin-top:8px}
+.manage-item{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px}
+.manage-item img{width:48px;height:48px;border-radius:6px;object-fit:cover}
+
+/* responsive */
+@media (max-width:880px){
+  .row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="hleft">
+      <a class="back-btn" href="#">← Назад</a>
+      <h1>Редактор аккаунтов 🌸</h1>
+    </div>
+    <div class="controls">
+      <button id="exportBtn" class="small-btn">Экспорт JSON</button>
+      <label class="small-btn alt" style="cursor:pointer">
+        Импорт JSON
+        <input id="importFile" type="file" accept="application/json" style="display:none">
+      </label>
+      <button id="openManageBtn" class="small-btn alt">Управление галереей</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- LEFT: gallery + actions -->
+    <div class="col">
+      <div class="panel">
+        <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          Галерея персонажей
+          <span style="font-weight:400;color:#7a6a99">(клик — добавить в форму; можно перетащить)</span>
+        </h3>
+
+        <!-- Переключатель игры для галереи -->
+        <div style="margin:8px 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span style="font-weight:700">Игра:</span>
+          <button type="button" class="small-btn" id="btnGameWW">Wuthering Waves</button>
+          <button type="button" class="small-btn alt" id="btnGameZZ">Zenless Zone Zero</button>
+        </div>
+
+        <div class="all-characters-grid" id="allCharactersGrid"></div>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="addToGalleryBtn" class="small-btn">Добавить персонажа</button>
+          <button id="clearGalleryBtn" class="small-btn alt">Очистить галерею</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:12px">
+        <h3>Добавить / собрать аккаунт</h3>
+        <div class="drop-hint">Перетащи персонажей сюда или кликни в галерее, чтобы добавить в список</div>
+        <div class="characters-grid" id="characterGrid" aria-label="Персонажи для аккаунта"></div>
+
+        <div style="margin-top:8px">
+          <button id="addCharacterBtn" class="small-btn">Добавить пустого персонажа</button>
+        </div>
+
+        <div style="margin-top:8px">
+          <textarea id="accDesc" placeholder="Описание аккаунта" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd"></textarea>
+        </div>
+
+        <div style="margin-top:8px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:700">Цена:</label>
+          <input type="number" id="accPrice" placeholder="₽" style="width:140px;padding:6px;border-radius:8px;border:1px solid #ddd">
+        </div>
+
+        <div style="margin-top:8px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:700">Категория:</label>
+          <select id="accCategory" style="padding:6px;border-radius:8px;border:1px solid #ddd">
+            <option value="">Выберите категорию</option>
+            <option value="unrolled">Нероленный аккаунт</option>
+            <option value="character-spin">Аккаунт + крутки</option>
+            <option value="starter">Стартовый аккаунт</option>
+          </select>
+        </div>
+
+        <div style="margin-top:8px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:700">Регион:</label>
+          <select id="accRegion" style="padding:6px;border-radius:8px;border:1px solid #ddd">
+            <option value="">Выберите регион</option>
+            <option value="europe">Европа</option>
+            <option value="asia">Азия</option>
+            <option value="america">Америка</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="saveAccBtn" class="small-btn">Добавить аккаунт</button>
+          <button id="clearFormBtn" class="small-btn alt">Очистить форму</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: accounts list -->
+    <div class="col">
+      <div class="panel">
+        <h3>Список аккаунтов</h3>
+        <div class="accounts-grid" id="accountsContainer"></div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button id="clearAllBtn" class="small-btn alt">Очистить ВСЕ аккаунты (для выбранной игры)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- modal add character -->
+<div class="modal" id="modalAddChar" aria-hidden="true">
+  <div class="modal-card">
+    <h3>Новый персонаж</h3>
+    <div class="modal-row">
+      <input id="modalCharName" type="text" placeholder="Имя персонажа" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd">
+    </div>
+    <div class="modal-row">
+      <label class="small-btn">Выбрать фото <input id="modalCharFile" type="file" accept="image/*" style="display:none"></label>
+      <div id="modalFileName" style="color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="modalCancel" class="small-btn alt">Отмена</button>
+      <button id="modalSaveChar" class="small-btn">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal manage gallery -->
+<div class="modal" id="modalManage" aria-hidden="true">
+  <div class="modal-card" style="width:520px;">
+    <h3>Управление галереей</h3>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="selectAllManage" class="small-btn alt">Выбрать всё</button>
+      <button id="deleteSelectedManage" class="small-btn">Удалить выбранные</button>
+    </div>
+    <div class="manage-list" id="manageList"></div>
+    <div style="text-align:right;margin-top:10px">
+      <button id="modalManageClose" class="small-btn alt">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== keys & state (по играм) ===== */
+const KEY_WW = 'u_accounts_ww';
+const KEY_ZZZ = 'u_accounts_zzz';
+const CHARS_WW = 'u_chars_ww';
+const CHARS_ZZZ = 'u_chars_zzz';
+
+let currentGame = 'wuthering'; // 'wuthering' | 'zenless'
+let allCharacters = loadChars();
+let accounts = loadAccounts();
+
+/* ELEMENTS */
+const allCharactersGrid = document.getElementById('allCharactersGrid');
+const characterGrid = document.getElementById('characterGrid');
+const accountsContainer = document.getElementById('accountsContainer');
+const modalAdd = document.getElementById('modalAddChar');
+const modalManage = document.getElementById('modalManage');
+
+/* helpers */
+function keyByGame(g){ return g === 'zenless' ? KEY_ZZZ : KEY_WW; }
+function keyCharsByGame(g){ return g === 'zenless' ? CHARS_ZZZ : CHARS_WW; }
+
+function loadAccounts(game=currentGame){ return JSON.parse(localStorage.getItem(keyByGame(game)) || '[]'); }
+function saveAccounts(list, game=currentGame){ localStorage.setItem(keyByGame(game), JSON.stringify(list)); accounts = list; }
+function loadChars(game=currentGame){ return JSON.parse(localStorage.getItem(keyCharsByGame(game)) || '[]'); }
+function saveChars(list, game=currentGame){ localStorage.setItem(keyCharsByGame(game), JSON.stringify(list)); allCharacters = list; }
+
+/* initial render */
+renderAllCharacters();
+renderAccounts();
+
+/* ====== Game switch (галерея и аккаунты раздельно) ====== */
+const btnGameWW = document.getElementById('btnGameWW');
+const btnGameZZ = document.getElementById('btnGameZZ');
+
+function setGame(g){
+  currentGame = g;
+  // визуальное состояние кнопок
+  if(g === 'wuthering'){
+    btnGameWW.classList.remove('alt');
+    btnGameZZ.classList.add('alt');
+  }else{
+    btnGameWW.classList.add('alt');
+    btnGameZZ.classList.remove('alt');
+  }
+  // подгружаем наборы
+  allCharacters = loadChars();
+  accounts = loadAccounts();
+  renderAllCharacters();
+  renderAccounts();
+}
+btnGameWW.addEventListener('click', ()=> setGame('wuthering'));
+btnGameZZ.addEventListener('click', ()=> setGame('zenless'));
+
+/* ====== RENDER GALLERY ====== */
+function renderAllCharacters(){
+  allCharacters = loadChars();
+  allCharactersGrid.innerHTML = '';
+  allCharacters.forEach((ch, idx) => {
+    const card = document.createElement('div');
+    card.className = 'all-character-card';
+    card.draggable = true;
+    card.dataset.index = idx;
+    card.innerHTML = `
+      <img src="${ch.img||''}" alt="">
+      <div class="all-character-name">${escapeHtml(ch.name||'')}</div>
+      <div class="card-actions"></div>
+    `;
+    // delete small btn inside card-actions
+    const actions = card.querySelector('.card-actions');
+    const delBtn = document.createElement('button');
+    delBtn.className = 'small-btn alt';
+    delBtn.textContent = 'Удалить';
+    delBtn.addEventListener('click', (ev)=>{
+      ev.stopPropagation();
+      if(!confirm('Удалить персонажа из галереи?')) return;
+      allCharacters.splice(idx,1);
+      saveChars(allCharacters);
+      renderAllCharacters();
+    });
+    actions.appendChild(delBtn);
+
+    // click -> add to form
+    card.addEventListener('click', ()=>{
+      addCharacterToAccount(ch.img, ch.name);
+    });
+
+    // dragstart -> set JSON data
+    card.addEventListener('dragstart', (e)=>{
+      card.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', JSON.stringify({ img: ch.img, name: ch.name }));
+      try{ e.dataTransfer.effectAllowed = 'copy'; }catch(e){}
+    });
+    card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
+
+    allCharactersGrid.appendChild(card);
+  });
+
+  if(allCharacters.length === 0){
+    const note = document.createElement('div');
+    note.style.width='100%';
+    note.style.textAlign='center';
+    note.style.color='#666';
+    note.style.padding='12px';
+    note.textContent = 'Галерея пуста';
+    allCharactersGrid.appendChild(note);
+  }
+}
+
+/* ====== ADD CHARACTER TO GALLERY (modal) ====== */
+document.getElementById('addToGalleryBtn').addEventListener('click', ()=> openAddModal());
+function openAddModal(){
+  modalAdd.classList.add('open');
+  modalAdd.setAttribute('aria-hidden','false');
+  document.getElementById('modalCharName').value = '';
+  document.getElementById('modalCharFile').value = '';
+  document.getElementById('modalFileName').textContent = '';
+}
+document.getElementById('modalCharFile').addEventListener('change', ()=>{
+  const f = document.getElementById('modalCharFile').files[0];
+  document.getElementById('modalFileName').textContent = f ? f.name : '';
+});
+document.getElementById('modalCancel').addEventListener('click', ()=> closeAddModal());
+function closeAddModal(){ modalAdd.classList.remove('open'); modalAdd.setAttribute('aria-hidden','true'); }
+
+document.getElementById('modalSaveChar').addEventListener('click', ()=>{
+  const name = document.getElementById('modalCharName').value.trim();
+  const file = document.getElementById('modalCharFile').files[0];
+  if(!name){ alert('Введите имя персонажа'); return; }
+  if(!file){ alert('Выберите фото'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const next = loadChars();
+    next.push({ img: ev.target.result, name });
+    saveChars(next);
+    renderAllCharacters();
+    closeAddModal();
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ====== MANAGE GALLERY (modal) ====== */
+document.getElementById('openManageBtn').addEventListener('click', ()=> openManage());
+function openManage(){
+  modalManage.classList.add('open');
+  modalManage.setAttribute('aria-hidden','false');
+  refreshManageList();
+}
+document.getElementById('modalManageClose').addEventListener('click', ()=> closeManage());
+function closeManage(){ modalManage.classList.remove('open'); modalManage.setAttribute('aria-hidden','true'); }
+
+function refreshManageList(){
+  const manageList = document.getElementById('manageList');
+  manageList.innerHTML = '';
+  const list = loadChars();
+  list.forEach((ch, idx) => {
+    const item = document.createElement('div');
+    item.className = 'manage-item';
+    item.dataset.index = idx;
+    item.innerHTML = `
+      <input type="checkbox" class="manage-check">
+      <img src="${ch.img||''}">
+      <input class="manage-name" value="${escapeHtml(ch.name)}" style="flex:1;padding:6px;border-radius:8px;border:1px solid #ddd">
+      <button class="small-btn alt manage-edit">Сохранить</button>
+      <button class="small-btn" style="background:#ff6b6b;color:#fff">Удалить</button>
+    `;
+    const chk = item.querySelector('.manage-check');
+    const inputName = item.querySelector('.manage-name');
+    const saveBtn = item.querySelector('.manage-edit');
+    const delBtn = item.querySelector('button[style*="background:#ff6b6b"]');
+
+    saveBtn.addEventListener('click', ()=>{
+      const data = loadChars();
+      data[idx].name = inputName.value.trim();
+      saveChars(data);
+      renderAllCharacters();
+      refreshManageList();
+    });
+    delBtn.addEventListener('click', ()=>{
+      if(!confirm('Удалить персонажа?')) return;
+      const data = loadChars();
+      data.splice(idx,1);
+      saveChars(data);
+      renderAllCharacters();
+      refreshManageList();
+    });
+    manageList.appendChild(item);
+  });
+  if(list.length === 0){
+    manageList.innerHTML = '<div style="color:#666;padding:10px">Галерея пуста</div>';
+  }
+}
+document.getElementById('selectAllManage').addEventListener('click', ()=>{
+  document.querySelectorAll('#manageList .manage-check').forEach(c => c.checked = true);
+});
+document.getElementById('deleteSelectedManage').addEventListener('click', ()=>{
+  const checks = Array.from(document.querySelectorAll('#manageList .manage-check'));
+  const idxs = checks.map((c,i)=> c.checked ? i : -1).filter(i=>i>=0).sort((a,b)=>b-a);
+  if(idxs.length === 0){ alert('Ничего не выбрано'); return; }
+  if(!confirm('Удалить выбранные?')) return;
+  const data = loadChars();
+  idxs.forEach(i => data.splice(i,1));
+  saveChars(data);
+  renderAllCharacters();
+  refreshManageList();
+});
+
+/* ====== FORM: add/edit characters for account (drop target + click add) ====== */
+function addCharacterToAccount(imgSrc='', name=''){
+  const card = document.createElement('div');
+  card.className = 'character-card';
+  card.draggable = true;
+  card.innerHTML = `
+    <button class="character-remove" title="Удалить">✕</button>
+    <img src="${imgSrc||''}" alt="">
+    <input type="text" placeholder="Имя персонажа" value="${escapeHtml(name||'')}">
+  `;
+  const removeBtn = card.querySelector('.character-remove');
+  const img = card.querySelector('img');
+
+  removeBtn.addEventListener('click', ()=> card.remove());
+
+  img.addEventListener('click', ()=>{
+    const f = document.createElement('input');
+    f.type = 'file';
+    f.accept = 'image/*';
+    f.style.display = 'none';
+    document.body.appendChild(f);
+    f.click();
+    f.addEventListener('change', ()=>{
+      const file = f.files[0];
+      if(!file){ document.body.removeChild(f); return; }
+      const r = new FileReader();
+      r.onload = ev => img.src = ev.target.result;
+      r.readAsDataURL(file);
+      document.body.removeChild(f);
+    });
+  });
+
+  // dragstart for reorder inside form
+  card.addEventListener('dragstart', (e)=>{
+    card.classList.add('dragging');
+    e.dataTransfer.setData('text/plain','reorder');
+    draggingNode = card;
+  });
+  card.addEventListener('dragend', ()=> { card.classList.remove('dragging'); draggingNode = null; });
+
+  characterGrid.appendChild(card);
+  return card;
+}
+document.getElementById('addCharacterBtn').addEventListener('click', ()=> addCharacterToAccount());
+
+/* drop from gallery to form */
+let draggingNode = null;
+characterGrid.addEventListener('dragover', (e)=> { e.preventDefault(); });
+characterGrid.addEventListener('drop', (e)=>{
+  e.preventDefault();
+  const txt = e.dataTransfer.getData('text/plain');
+  try{
+    const obj = JSON.parse(txt);
+    if(obj && obj.img){
+      addCharacterToAccount(obj.img, obj.name);
+      return;
+    }
+  }catch(_){}
+  // reorder handling
+  if(draggingNode){
+    const children = Array.from(characterGrid.children).filter(c=>c!==draggingNode);
+    let placed = false;
+    for(const ch of children){
+      const r = ch.getBoundingClientRect();
+      if(e.clientY < r.top + r.height/2){
+        characterGrid.insertBefore(draggingNode, ch);
+        placed = true;
+        break;
+      }
+    }
+    if(!placed) characterGrid.appendChild(draggingNode);
+  }
+});
+
+/* ====== SAVE ACCOUNT (с категорией/регионом/ценой, ₽) ====== */
+document.getElementById('saveAccBtn').addEventListener('click', ()=>{
+  const desc = document.getElementById('accDesc').value.trim();
+  const price = document.getElementById('accPrice').value.trim();
+  const category = document.getElementById('accCategory').value;
+  const region = document.getElementById('accRegion').value;
+  const charElems = Array.from(characterGrid.children);
+
+  if(charElems.length === 0){ alert('Добавьте хотя бы одного персонажа'); return; }
+  const charList = [];
+  for(const c of charElems){
+    const img = c.querySelector('img').src;
+    const name = c.querySelector('input').value.trim();
+    if(!img || !name){ alert('У каждого персонажа должно быть имя и картинка'); return; }
+    charList.push({ img, name });
+  }
+  const list = loadAccounts();
+  const newAcc = { id: Date.now(), desc, characters: charList, price: price || '', category: category || '', region: region || '' };
+  list.push(newAcc);
+  saveAccounts(list);
+
+  // reset form
+  characterGrid.innerHTML = '';
+  document.getElementById('accDesc').value = '';
+  document.getElementById('accPrice').value = '';
+  document.getElementById('accCategory').value = '';
+  document.getElementById('accRegion').value = '';
+  renderAccounts();
+});
+
+/* clear form */
+document.getElementById('clearFormBtn').addEventListener('click', ()=>{
+  if(!confirm('Очистить форму?')) return;
+  characterGrid.innerHTML = '';
+  document.getElementById('accDesc').value = '';
+  document.getElementById('accPrice').value = '';
+  document.getElementById('accCategory').value = '';
+  document.getElementById('accRegion').value = '';
+});
+
+/* ====== RENDER ACCOUNTS (и drop-on-account) ====== */
+function renderAccounts(){
+  accounts = loadAccounts();
+  accountsContainer.innerHTML = '';
+  if(accounts.length === 0){
+    accountsContainer.innerHTML = '<div style="color:#666;padding:8px">Пока нет аккаунтов — добавьте через форму слева</div>';
+    return;
+  }
+
+  accounts.forEach((acc) => {
+    const card = document.createElement('div');
+    card.className = 'account-card';
+
+    // шапка: мета + цена справа
+    const head = document.createElement('div');
+    head.className = 'account-head';
+    const metaLeft = document.createElement('div');
+    metaLeft.className = 'account-meta';
+    const cat = acc.category ? `Категория: ${humanCategory(acc.category)}` : 'Без категории';
+    const reg = acc.region ? `Регион: ${humanRegion(acc.region)}` : 'Без региона';
+    metaLeft.textContent = `${cat} • ${reg}`;
+    const priceBadge = document.createElement('div');
+    priceBadge.className = 'account-price';
+    priceBadge.textContent = acc.price ? `${acc.price} ₽` : '— ₽';
+    head.appendChild(metaLeft);
+    head.appendChild(priceBadge);
+
+    // аватарки
+    const avatarsWrap = document.createElement('div');
+    avatarsWrap.className = 'avatars-container';
+    acc.characters.forEach(ch=>{
+      const cc = document.createElement('div');
+      cc.style.display = 'flex';
+      cc.style.flexDirection = 'column';
+      cc.style.alignItems = 'center';
+      cc.innerHTML = `<img src="${ch.img}" style="width:56px;height:56px;border-radius:8px;object-fit:cover"><div style="font-size:12px;max-width:80px;text-align:center">${escapeHtml(ch.name)}</div>`;
+      avatarsWrap.appendChild(cc);
+    });
+
+    const desc = document.createElement('div');
+    desc.className = 'account-desc';
+    desc.textContent = acc.desc || '';
+
+    const metaBottom = document.createElement('div');
+    metaBottom.className = 'account-meta';
+    metaBottom.textContent = `ID: ${acc.id}`;
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '8px';
+    actions.style.flexWrap = 'wrap';
+    const delBtn = document.createElement('button');
+    delBtn.className = 'small-btn alt';
+    delBtn.textContent = 'Удалить аккаунт';
+    delBtn.addEventListener('click', ()=>{
+      if(!confirm('Удалить аккаунт?')) return;
+      const next = loadAccounts().filter(a => a.id !== acc.id);
+      saveAccounts(next);
+      renderAccounts();
+    });
+    actions.appendChild(delBtn);
+
+    // drop: добавление персонажа на уже созданный аккаунт
+    card.addEventListener('dragover', (e)=>{ e.preventDefault(); card.style.opacity = '0.94'; });
+    card.addEventListener('dragleave', ()=>{ card.style.opacity = ''; });
+    card.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      card.style.opacity = '';
+      const txt = e.dataTransfer.getData('text/plain');
+      try{
+        const obj = JSON.parse(txt);
+        if(obj && obj.img){
+          const list = loadAccounts();
+          const target = list.find(a => a.id === acc.id);
+          if(target){
+            target.characters.push({ img: obj.img, name: obj.name });
+            saveAccounts(list);
+            renderAccounts();
+            alert('Персонаж добавлен в аккаунт');
+            return;
+          }
+        }
+      }catch(_){}
+    });
+
+    card.appendChild(head);
+    card.appendChild(avatarsWrap);
+    card.appendChild(desc);
+    card.appendChild(metaBottom);
+    card.appendChild(actions);
+    accountsContainer.appendChild(card);
+  });
+}
+
+function humanCategory(code){
+  switch(code){
+    case 'unrolled': return 'Нероленный аккаунт';
+    case 'character-spin': return 'Аккаунт + крутки';
+    case 'starter': return 'Стартовый аккаунт';
+    default: return code || 'Без категории';
+  }
+}
+function humanRegion(code){
+  switch(code){
+    case 'europe': return 'Европа';
+    case 'asia': return 'Азия';
+    case 'america': return 'Америка';
+    default: return code || 'Без региона';
+  }
+}
+
+/* clear all accounts (только для текущей игры) */
+document.getElementById('clearAllBtn').addEventListener('click', ()=>{
+  if(!confirm('Удалить ВСЕ аккаунты для выбранной игры?')) return;
+  localStorage.removeItem(keyByGame(currentGame));
+  renderAccounts();
+});
+
+/* clear gallery (только для текущей игры) */
+document.getElementById('clearGalleryBtn').addEventListener('click', ()=>{
+  if(!confirm('Очистить ГАЛЕРЕЮ персонажей (текущая игра)?')) return;
+  localStorage.removeItem(keyCharsByGame(currentGame));
+  renderAllCharacters();
+});
+
+/* ====== EXPORT / IMPORT JSON (обе игры) ====== */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const packageData = {
+    wuthering: {
+      accounts: JSON.parse(localStorage.getItem(KEY_WW) || '[]'),
+      characters: JSON.parse(localStorage.getItem(CHARS_WW) || '[]')
+    },
+    zenless: {
+      accounts: JSON.parse(localStorage.getItem(KEY_ZZZ) || '[]'),
+      characters: JSON.parse(localStorage.getItem(CHARS_ZZZ) || '[]')
+    }
+  };
+  const blob = new Blob([JSON.stringify(packageData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'umiuw_data.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!confirm('Импортировать данные (заменит текущие данные для каждой игры)?')) return;
+      if(data.wuthering){
+        localStorage.setItem(KEY_WW, JSON.stringify(data.wuthering.accounts || []));
+        localStorage.setItem(CHARS_WW, JSON.stringify(data.wuthering.characters || []));
+      }
+      if(data.zenless){
+        localStorage.setItem(KEY_ZZZ, JSON.stringify(data.zenless.accounts || []));
+        localStorage.setItem(CHARS_ZZZ, JSON.stringify(data.zenless.characters || []));
+      }
+      // перерисовать согласно текущей игре
+      renderAllCharacters();
+      renderAccounts();
+      alert('Данные импортированы');
+    }catch(err){
+      alert('Ошибка импорта: файл не JSON или неверная структура');
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+/* ====== utils ====== */
+function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* стартовое выделение WW-кнопки (уже выставлено визуально), просто обновим данные */
+document.addEventListener('DOMContentLoaded', ()=>{
+  setGame('wuthering'); // загрузит WW по умолчанию
+});
+</script>
+</body>
+</html>

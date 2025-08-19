@@ -1,0 +1,317 @@
+:root {
+  --text-color: #4b2e83;
+  --btn-text-color: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: 'Quicksand', sans-serif;
+  background: linear-gradient(135deg, #d6e0ff, #fddde6);
+  background-size: 400% 400%;
+  animation: backgroundShift 60s ease infinite;
+  color: var(--text-color);
+  overflow-x: hidden;
+}
+
+@keyframes backgroundShift {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+.topbar {
+  display:flex;
+  justify-content:flex-start;
+  align-items:center;
+  padding:20px;
+}
+
+.brand {
+  font-size:1.8em;
+  font-weight:700;
+}
+
+/* Hero section */
+.hero {
+  position: relative;
+  min-height:90vh;
+  display:flex;
+  flex-direction: column;
+  justify-content:flex-start;
+  align-items:center;
+  padding:40px;
+  overflow:hidden;
+}
+
+.decor-circle, .decor-wave, .decor-dots {
+  position:absolute;
+  animation: float 7s ease-in-out infinite alternate;
+}
+
+.decor-circle {
+  width:220px; height:220px;
+  background: rgba(255,183,210,0.3);
+  border-radius:50%;
+  top:-60px; left:-60px;
+}
+
+.decor-wave {
+  width:500px; height:250px;
+  background: linear-gradient(135deg, #cfa0ff, #ffcce0);
+  border-radius: 60% 40% 50% 50%;
+  bottom:-80px; right:-120px;
+  animation: float 8s ease-in-out infinite alternate-reverse;
+}
+
+.decor-dots {
+  width:100px; height:100px;
+  background: radial-gradient(circle, #cfa0ff 20%, transparent 20%);
+  background-size: 10px 10px;
+  top:30%; left:75%;
+  opacity:0.2;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px);}
+  50% { transform: translateY(15px);}
+  100% { transform: translateY(0px);}
+}
+
+/* Welcome Text */
+.welcome-text {
+  font-size:2rem;
+  font-weight:600;
+  margin-bottom:30px;
+  animation: fadeInUp 1s ease forwards;
+}
+
+/* Game Buttons */
+.game-buttons {
+  display:flex;
+  gap:20px;
+  margin-bottom:40px;
+}
+
+.btn {
+  display:inline-block;
+  padding:18px 35px;
+  border-radius:25px;
+  background: linear-gradient(135deg, #cfa0ff, #ffcce0);
+  color: var(--btn-text-color);
+  font-weight:700;
+  font-size:1.15em;
+  text-decoration:none;
+  border: none;
+  box-shadow: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  opacity:0;
+  animation: fadeInUp 1s ease forwards;
+}
+
+.btn.btn-zenless { animation-delay: 0.3s; }
+.btn.btn-wuthering { animation-delay: 0.6s; }
+
+.btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 30px rgba(200,100,255,0.3);
+}
+
+/* FunPay section */
+.funpay-section {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  opacity:0;
+  transform: translateY(20px);
+  animation: fadeInUp 1s ease forwards 0.9s;
+}
+
+.funpay-btn {
+  background: linear-gradient(135deg, #ffb6c1, #d8b4ff);
+  padding:12px 25px;
+  border-radius:20px;
+  font-weight:bold;
+  color:white;
+  text-decoration:none;
+  font-size:1em;
+  transition: background 0.3s ease;
+}
+
+.funpay-btn:hover {
+  background: linear-gradient(135deg, #ffcce0, #d4a0ff);
+}
+
+.avatar {
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  border: 2px solid rgba(255,255,255,0.6);
+  object-fit:cover;
+}
+
+/* Umiuw label */
+.umiuw {
+  position: fixed;
+  bottom:15px;
+  right:20px;
+  font-size:1.2rem;
+  font-weight:bold;
+  background: linear-gradient(45deg, #d8b4ff, #ffb6c1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 4px rgba(0,0,0,0.1);
+  opacity:0;
+  animation: fadeInUp 1s ease forwards 1.2s;
+  pointer-events: none;
+}
+
+/* Bottom Warning */
+.bottom-warning {
+  position: fixed;
+  bottom:15px;
+  left:20px;
+  max-width:300px;
+  background: rgba(255,200,230,0.7);
+  padding:10px 15px;
+  border:2px solid #cfa0ff;
+  border-radius:20px;
+  color:#8b2e83;
+  font-weight:600;
+  font-size:0.95em;
+  box-shadow:0 4px 15px rgba(200,100,255,0.2);
+  opacity:0;
+  animation: fadeInUp 1s ease forwards 1.5s;
+}
+
+/* Sparkles */
+.sparkles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sparkle {
+  position: absolute;
+  background: rgba(255,255,255,0.8);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sparkleMove 6s linear infinite;
+}
+
+@keyframes sparkleMove {
+  0% { transform: translate(0, 0) scale(1); opacity:0; }
+  10% { opacity:1; }
+  50% { opacity:0.5; transform: translate(200px, 100px) scale(0.8); }
+  100% { transform: translate(400px, 200px) scale(0.5); opacity:0; }
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity:1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Дополнения для страниц игр --- */
+
+.back-btn {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--text-color);
+  font-weight: 600;
+  font-size: 1em;
+  padding: 10px 15px;
+  border-radius: 15px;
+  background: rgba(255,255,255,0.3);
+  transition: background 0.3s ease;
+}
+
+.back-btn:hover {
+  background: rgba(255,255,255,0.6);
+}
+
+.game-page {
+  position: relative;
+  padding: 40px;
+  min-height: 90vh;
+}
+
+.game-title {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.account-card {
+  background: rgba(255,255,255,0.8);
+  border-radius: 20px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(200,100,255,0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(200,100,255,0.3);
+}
+
+.account-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+.account-info h2 {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 5px 0;
+}
+
+.account-info p {
+  font-size: 0.95em;
+  margin-bottom: 10px;
+}
+
+.accounts-grid .funpay-btn {
+  font-size: 0.95em;
+  padding: 8px 20px;
+}
+
+/* --- Кнопки фильтров для Wuthering Waves --- */
+.account-filters {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  font-weight: 600;
+  background: linear-gradient(135deg, #ffb6c1, #d8b4ff);
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: linear-gradient(135deg, #ffcce0, #d4a0ff);
+  transform: scale(1.05);
+}
